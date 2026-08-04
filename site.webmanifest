@@ -1,0 +1,14 @@
+{
+  "name": "沒用按鈕 · The Useless Button",
+  "short_name": "沒用按鈕",
+  "description": "全世界一起按的無意義按鈕。按下去什麼都不會發生,但每一次點擊都會即時累加到全球計數器。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08080f",
+  "theme_color": "#0a0a12",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
