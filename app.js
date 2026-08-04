@@ -62,6 +62,114 @@
     1000: "1000 下。傳說級的沒事發生。",
   };
 
+  /* =============================================================
+     成就系統
+     ============================================================= */
+  const achGrid     = document.getElementById("achGrid");
+  const achProgress = document.getElementById("achProgress");
+  const toastLayer  = document.getElementById("toastLayer");
+
+  // 回訪判斷:今天的日期和上次來的日期不同 → 隔天又回來了
+  const today = new Date().toISOString().slice(0, 10);
+  const lastVisit = localStorage.getItem("ub_lastvisit");
+  const isReturnVisit = !!lastVisit && lastVisit !== today && youCount > 0;
+  localStorage.setItem("ub_lastvisit", today);
+
+  // 連打偵測:記錄最近 3 秒內的點擊時間
+  let clickTimes = [];
+
+  // 每個成就:id / 圖示 / 名稱 / 說明 / 解鎖條件(讀 ctx)
+  const ACHIEVEMENTS = [
+    { id: "first",    icon: "🥱", name: "初次浪費",       desc: "按下你的第一下",          check: c => c.you >= 1 },
+    { id: "ten",      icon: "🔥", name: "暖身完成",       desc: "累積按 10 下",            check: c => c.you >= 10 },
+    { id: "answer",   icon: "🌌", name: "生命宇宙的答案", desc: "累積按 42 下",            check: c => c.you >= 42 },
+    { id: "fifty",    icon: "🌀", name: "停不下來",       desc: "累積按 50 下",            check: c => c.you >= 50 },
+    { id: "hundred",  icon: "🎓", name: "無用大師",       desc: "累積按 100 下",           check: c => c.you >= 100 },
+    { id: "frenzy",   icon: "⚡", name: "連打狂魔",       desc: "3 秒內狂按 20 下",        check: c => c.frenzy >= 20 },
+    { id: "three",    icon: "💪", name: "手指運動員",     desc: "累積按 300 下",           check: c => c.you >= 300 },
+    { id: "five",     icon: "🎨", name: "這很藝術",       desc: "累積按 500 下",           check: c => c.you >= 500 },
+    { id: "nightowl", icon: "🦉", name: "夜貓子的空虛",   desc: "在凌晨 0–5 點按一下",      check: c => c.hour >= 0 && c.hour < 5 },
+    { id: "comeback", icon: "🔁", name: "你居然又回來了", desc: "隔天再回來按一下",         check: c => c.isReturn },
+    { id: "witness",  icon: "🌍", name: "見證歷史",       desc: "全球總數突破 10,000",      check: c => c.global >= 10000 },
+    { id: "thousand", icon: "👑", name: "傳說級魯蛇",     desc: "累積按 1,000 下",          check: c => c.you >= 1000 },
+  ];
+
+  let unlocked = new Set(JSON.parse(localStorage.getItem("ub_ach") || "[]"));
+
+  function saveUnlocked() {
+    localStorage.setItem("ub_ach", JSON.stringify([...unlocked]));
+  }
+
+  function renderAchievements() {
+    achGrid.innerHTML = "";
+    for (const a of ACHIEVEMENTS) {
+      const has = unlocked.has(a.id);
+      const el = document.createElement("div");
+      el.className = "ach " + (has ? "unlocked" : "locked");
+      el.id = "ach-" + a.id;
+      el.innerHTML =
+        `<div class="ach-icon">${has ? a.icon : "🔒"}</div>` +
+        `<div class="ach-body"><div class="ach-name">${has ? a.name : "??????"}</div>` +
+        `<div class="ach-desc">${a.desc}</div></div>`;
+      achGrid.appendChild(el);
+    }
+    achProgress.innerHTML = `<b>${unlocked.size}</b> / ${ACHIEVEMENTS.length} 解鎖`;
+  }
+
+  function unlock(a) {
+    unlocked.add(a.id);
+    saveUnlocked();
+    renderAchievements();
+    const el = document.getElementById("ach-" + a.id);
+    if (el) { el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 500); }
+    showToast(a);
+  }
+
+  function showToast(a) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML =
+      `<div class="toast-icon">${a.icon}</div>` +
+      `<div class="toast-body"><div class="toast-kicker">成就解鎖</div>` +
+      `<div class="toast-name">${a.name}</div></div>`;
+    toastLayer.appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+  }
+
+  function ctxNow() {
+    const now = Date.now();
+    clickTimes = clickTimes.filter(t => now - t < 3000);
+    return {
+      you: youCount,
+      global: globalCount,
+      frenzy: clickTimes.length,
+      hour: new Date().getHours(),
+      isReturn: isReturnVisit,
+    };
+  }
+
+  // 一般檢查:新解鎖的都跳通知
+  function checkAchievements() {
+    const ctx = ctxNow();
+    for (const a of ACHIEVEMENTS) {
+      if (!unlocked.has(a.id) && a.check(ctx)) unlock(a);
+    }
+  }
+
+  // 載入時的補登:把過去已達成的靜靜補上(避免一次洗版一堆通知),
+  // 只有「又回來了」這種帶劇情的成就才在載入時跳一次通知。
+  function initAchievements() {
+    const ctx = ctxNow();
+    const newly = [];
+    for (const a of ACHIEVEMENTS) {
+      if (!unlocked.has(a.id) && a.check(ctx)) { unlocked.add(a.id); newly.push(a); }
+    }
+    saveUnlocked();
+    renderAchievements();
+    const comeback = newly.find(a => a.id === "comeback");
+    if (comeback) showToast(comeback);
+  }
+
   // --- 顯示全球數字(帶滾動動畫) -------------------------------------
   function renderGlobal(target) {
     globalCount = target;
@@ -107,6 +215,7 @@
       const data = await res.json();
       renderGlobal(Number(data.value) || 0);
       setStatus("ok");
+      checkAchievements(); // 全球數字到手後,補判「見證歷史」
     } catch (err) {
       // 計數器可能還沒被建立;第一次 hit 後就會自動出現。
       renderGlobal(0);
@@ -125,6 +234,9 @@
     youCount += 1;
     youEl.textContent = nf.format(youCount);
     localStorage.setItem("ub_you", String(youCount));
+
+    clickTimes.push(Date.now());
+    checkAchievements();
 
     spawnFx();
     pressAnim();
@@ -210,7 +322,7 @@
         if (!res.ok) return;
         const data = await res.json();
         const v = Number(data.value) || 0;
-        if (v > globalCount) renderGlobal(v);
+        if (v > globalCount) { renderGlobal(v); checkAchievements(); }
         setStatus("ok");
       } catch (_) { /* 安靜略過 */ }
     }, 8000);
@@ -218,6 +330,7 @@
 
   // --- 綁定 -----------------------------------------------------------
   btn.addEventListener("click", onClick);
+  initAchievements();
   loadInitial();
   startPolling();
 

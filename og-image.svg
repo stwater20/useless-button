@@ -1,44 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff6a8b"/>
-      <stop offset="0.55" stop-color="#b06bff"/>
-      <stop offset="1" stop-color="#5ad1ff"/>
+      <stop offset="0" stop-color="#fbb040"/>
+      <stop offset="1" stop-color="#f5920b"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="22%" cy="28%" r="45%">
-      <stop offset="0" stop-color="#ff6a8b" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#ff6a8b" stop-opacity="0"/>
+    <radialGradient id="warm" cx="52%" cy="0%" r="60%">
+      <stop offset="0" stop-color="#fde9c8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="82%" cy="70%" r="50%">
-      <stop offset="0" stop-color="#5ad1ff" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#5ad1ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="btnface" cx="50%" cy="26%" r="80%">
-      <stop offset="0" stop-color="#14121f"/>
-      <stop offset="1" stop-color="#0b0a13"/>
-    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#f5920b" flood-opacity="0.45"/>
+    </filter>
   </defs>
 
-  <rect width="1200" height="630" fill="#08080f"/>
-  <rect width="1200" height="630" fill="url(#glow1)"/>
-  <rect width="1200" height="630" fill="url(#glow2)"/>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect width="1200" height="630" fill="url(#warm)"/>
 
   <!-- button -->
-  <g transform="translate(915, 315)">
-    <circle r="185" fill="url(#acc)" opacity="0.35"/>
-    <circle r="160" fill="url(#acc)"/>
-    <circle r="140" fill="url(#btnface)"/>
-    <text x="0" y="8" text-anchor="middle" font-family="Sora, 'Noto Sans TC', sans-serif" font-size="62" font-weight="800" fill="url(#acc)">按我</text>
-    <text x="0" y="52" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="24" fill="#6c6a8f">（沒用的）</text>
+  <g transform="translate(905, 320)">
+    <circle r="168" fill="url(#acc)" filter="url(#soft)"/>
+    <ellipse cx="0" cy="-58" rx="120" ry="70" fill="#ffffff" opacity="0.28"/>
+    <text x="0" y="4" text-anchor="middle" font-family="Inter, 'Noto Sans TC', sans-serif" font-size="62" font-weight="800" fill="#ffffff">按我</text>
+    <text x="0" y="50" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="24" fill="#fff6ea">（沒用的）</text>
   </g>
 
-  <!-- text -->
-  <text x="90" y="212" font-family="Sora, 'Noto Sans TC', sans-serif" font-size="26" font-weight="600" letter-spacing="6" fill="#6c6a8f">THE USELESS BUTTON · 全世界一起按</text>
-  <text x="86" y="320" font-family="Sora, 'Noto Sans TC', sans-serif" font-size="92" font-weight="800" fill="#f4f3ff">一顆<tspan fill="url(#acc)">毫無用處</tspan></text>
-  <text x="90" y="418" font-family="Sora, 'Noto Sans TC', sans-serif" font-size="92" font-weight="800" fill="#f4f3ff">的按鈕</text>
-  <text x="92" y="486" font-family="'Noto Sans TC', sans-serif" font-size="30" fill="#a5a3c4">按下去什麼都不會發生,但每次點擊都會累加到全球計數器。</text>
+  <!-- brand -->
+  <g transform="translate(90, 92)">
+    <rect width="34" height="34" rx="10" fill="#fff" stroke="#eceef2"/>
+    <circle cx="17" cy="17" r="9" fill="url(#acc)"/>
+    <circle cx="17" cy="17" r="4.6" fill="#fff"/>
+    <text x="48" y="16" font-family="Inter, 'Noto Sans TC', sans-serif" font-size="19" font-weight="800" fill="#1b1e24">沒用按鈕</text>
+    <text x="48" y="35" font-family="Inter, sans-serif" font-size="13" font-weight="600" letter-spacing="1" fill="#98a1ad">SECTOOLS.TW · 神奇無用工具集</text>
+  </g>
 
-  <!-- brand dot -->
-  <circle cx="98" cy="150" r="9" fill="url(#acc)"/>
-  <text x="118" y="158" font-family="Sora, sans-serif" font-size="26" font-weight="800" fill="#f4f3ff">沒用按鈕</text>
+  <!-- headline -->
+  <text x="86" y="322" font-family="Inter, 'Noto Sans TC', sans-serif" font-size="86" font-weight="800" fill="#1b1e24">一顆<tspan fill="url(#acc)">毫無用處</tspan></text>
+  <text x="90" y="414" font-family="Inter, 'Noto Sans TC', sans-serif" font-size="86" font-weight="800" fill="#1b1e24">的按鈕</text>
+  <text x="92" y="478" font-family="'Noto Sans TC', sans-serif" font-size="29" fill="#5b6470">按下去什麼都不會發生,但每次點擊都會累加到全球計數器。</text>
+
+  <!-- pill -->
+  <g transform="translate(92, 520)">
+    <rect width="360" height="52" rx="26" fill="#fff4e2" stroke="#ffe4bd"/>
+    <text x="28" y="34" font-family="'Noto Sans TC', sans-serif" font-size="22" font-weight="700" fill="#f5920b">🏆 全世界一起按 · 無用成就系統</text>
+  </g>
 </svg>
