@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stwater20.github.io/useless-button/sitemap.xml
+Sitemap: https://button.sectools.tw/sitemap.xml
